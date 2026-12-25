@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme.dart';
-
 /// Vereinslogo. Wird nur in der angezeigten Größe dekodiert statt in voller
 /// Auflösung; das spart Speicher und Rechenzeit beim Zeichnen.
 class ClubLogo extends StatelessWidget {
@@ -12,7 +10,7 @@ class ClubLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      kClubLogo,
+      'assets/logo/jgc_logo.png',
       height: height,
       cacheHeight: (height * MediaQuery.devicePixelRatioOf(context)).ceil(),
     );

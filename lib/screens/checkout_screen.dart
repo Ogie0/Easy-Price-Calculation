@@ -28,7 +28,7 @@ class CheckoutScreen extends StatelessWidget {
       showTotal: true,
       onCompleted: () => Navigator.of(context).pop(),
     );
-    const cart = CartPanel(showHeader: false, showTotal: false);
+    const cart = CartPanel(listOnly: true);
 
     return Scaffold(
       // Keine Textfelder: Eine noch zugehende Tastatur soll nichts verschieben.

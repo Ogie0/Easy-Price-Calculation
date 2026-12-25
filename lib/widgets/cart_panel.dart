@@ -8,19 +8,16 @@ import '../screens/checkout_screen.dart';
 import '../utils/haptics.dart';
 import '../utils/money.dart';
 import 'amount_row.dart';
+import 'confirm_dialog.dart';
 import 'undo_snack_bar.dart';
 
 /// Warenkorb mit Positionsliste und Gesamtsumme.
 class CartPanel extends StatelessWidget {
-  /// Zeigt die Überschrift „Warenkorb“ mit dem Leeren-Button. Auf dem
-  /// Kasse-Screen des Smartphones sitzt der Button stattdessen in der AppBar.
-  final bool showHeader;
+  /// Nur die Liste, für den Kasse-Screen des Smartphones: Dort sitzt der
+  /// Leeren-Button in der AppBar und die Summe direkt über „Gegeben“.
+  final bool listOnly;
 
-  /// Zeigt die Summe unter der Liste. Auf dem Smartphone steht sie
-  /// stattdessen im Kassierbereich direkt über „Gegeben“.
-  final bool showTotal;
-
-  const CartPanel({super.key, this.showHeader = true, this.showTotal = true});
+  const CartPanel({super.key, this.listOnly = false});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +31,7 @@ class CartPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (showHeader) ...[
+          if (!listOnly) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
               child: Row(
@@ -54,7 +51,7 @@ class CartPanel extends StatelessWidget {
                     itemBuilder: (context, index) => _CartLineTile(line: lines[index]),
                   ),
           ),
-          if (showTotal) ...[
+          if (!listOnly) ...[
             const Divider(height: 1),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -90,32 +87,15 @@ class ClearCartButton extends StatelessWidget {
   Future<void> _clear(BuildContext context) async {
     final cart = context.read<CartProvider>();
     tapFeedback();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text('Warenkorb leeren?'),
-        content: Text(
-          'Alle Positionen (Summe ${formatCents(cart.totalCents)}) werden aus dem Warenkorb entfernt.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Abbrechen'),
-          ),
-          FilledButton(
-            key: const ValueKey('confirm-clear'),
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-              foregroundColor: Theme.of(context).colorScheme.onError,
-            ),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Alle löschen'),
-          ),
-        ],
-      ),
+    final confirmed = await confirm(
+      context,
+      title: 'Warenkorb leeren?',
+      text: 'Alle Positionen (Summe ${formatCents(cart.totalCents)}) werden aus dem Warenkorb entfernt.',
+      action: 'Alle löschen',
+      actionKey: const ValueKey('confirm-clear'),
+      destructive: true,
     );
-    if (!(confirmed ?? false) || !context.mounted || cart.isEmpty) return;
+    if (!confirmed || !context.mounted || cart.isEmpty) return;
     final items = List.of(cart.items);
     final input = context.read<CheckoutProvider>().input;
     cart.clear();

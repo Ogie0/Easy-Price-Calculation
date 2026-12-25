@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../services/app_storage.dart';
@@ -32,26 +30,20 @@ class AppearanceProvider extends ChangeNotifier {
     if (value == _showImages) return;
     _showImages = value;
     notifyListeners();
-    _save(_storage?.saveShowImages(value));
+    AppStorage.inBackground(_storage?.saveShowImages(value));
   }
 
   void setThemeMode(ThemeMode mode) {
     if (mode == _themeMode) return;
     _themeMode = mode;
     notifyListeners();
-    _save(_storage?.saveThemeMode(mode.name));
+    AppStorage.inBackground(_storage?.saveThemeMode(mode.name));
   }
 
   void setSwipeTabs(bool value) {
     if (value == _swipeTabs) return;
     _swipeTabs = value;
     notifyListeners();
-    _save(_storage?.saveSwipeTabs(value));
-  }
-
-  /// Ein Fehler beim Schreiben soll die Kasse nicht stören.
-  void _save(Future<void>? write) {
-    if (write == null) return;
-    unawaited(write.catchError((Object e) => debugPrint('Speichern fehlgeschlagen: $e')));
+    AppStorage.inBackground(_storage?.saveSwipeTabs(value));
   }
 }

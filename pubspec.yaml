@@ -57,8 +57,6 @@ flutter_launcher_icons:
   android: true
   adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: assets/icon/icon_foreground.png
-  ios: true
-  remove_alpha_ios: true
 
 # Startbildschirm mit Vereinslogo: nach Änderungen neu erzeugen mit
 #   dart run flutter_native_splash:create
@@ -70,5 +68,5 @@ flutter_native_splash:
     image: assets/icon/splash_android12.png
     color: "#FFFFFF"
     color_dark: "#0F1511"
-  ios: true
+  ios: false
   web: false

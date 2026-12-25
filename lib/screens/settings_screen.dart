@@ -10,6 +10,7 @@ import '../utils/money.dart';
 import '../utils/version.dart';
 import '../services/article_image_store.dart';
 import '../widgets/article_art.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/password_dialog.dart';
 import '../widgets/price_field.dart';
 import 'catalog_share_screen.dart';
@@ -302,19 +303,13 @@ class _ArticleSettings extends StatelessWidget {
 
   Future<void> _confirmDelete(BuildContext context) async {
     final catalog = context.read<CatalogProvider>();
-    final delete = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: Text('„${article.name}“ löschen?'),
-        content: const Text('Die Position verschwindet aus der Kasse und den Einstellungen.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Abbrechen')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Löschen')),
-        ],
-      ),
+    final delete = await confirm(
+      context,
+      title: '„${article.name}“ löschen?',
+      text: 'Die Position verschwindet aus der Kasse und den Einstellungen.',
+      action: 'Löschen',
     );
-    if (!(delete ?? false) || !context.mounted) return;
+    if (!delete || !context.mounted) return;
     final store = context.read<ArticleImageStore>();
     catalog.removeCustom(article.id);
     await store.delete(article.imagePath);

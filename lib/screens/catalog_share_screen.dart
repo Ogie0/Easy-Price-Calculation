@@ -10,6 +10,7 @@ import '../services/article_image_store.dart';
 import '../services/catalog_transfer.dart';
 import '../services/qr_image_decoder.dart';
 import '../utils/money.dart';
+import '../widgets/confirm_dialog.dart';
 
 /// Zeigt das Sortiment dieses Geräts als QR-Code. Ein anderes Gerät scannt
 /// ihn unter „Sortiment übernehmen“ oder liest ihn aus einem Screenshot –
@@ -181,27 +182,16 @@ Future<void> importCatalog(BuildContext context) async {
   final messenger = ScaffoldMessenger.of(context);
   final transfer = await chooseCatalogSource(context);
   if (transfer == null || !context.mounted) return;
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      scrollable: true,
-      title: const Text('Sortiment übernehmen?'),
-      content: Text(
-        '${transfer.articles.length} Artikel, Pfand ${formatCents(transfer.depositCents)}.\n\n'
+  final ok = await confirm(
+    context,
+    title: 'Sortiment übernehmen?',
+    text: '${transfer.articles.length} Artikel, Pfand ${formatCents(transfer.depositCents)}.\n\n'
         'Preise, Pfand, Reihenfolge, Sichtbarkeit und eigene Positionen dieses Geräts werden '
         'ersetzt. Eigene Fotos bleiben bei den Artikeln, die es weiterhin gibt.',
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Abbrechen')),
-        FilledButton(
-          key: const ValueKey('confirm-import'),
-          onPressed: () => Navigator.pop(context, true),
-          child: const Text('Übernehmen'),
-        ),
-      ],
-    ),
+    action: 'Übernehmen',
+    actionKey: const ValueKey('confirm-import'),
   );
-  if (!(ok ?? false)) return;
+  if (!ok) return;
   final unused = catalog.replaceAll(transfer.articles, transfer.depositCents);
   messenger.showSnackBar(
     SnackBar(content: Text('Sortiment übernommen (${transfer.articles.length} Artikel)')),

@@ -29,20 +29,6 @@ COMMON = '''
   <feComposite in="d" in2="SourceAlpha" operator="in" result="d2"/>
   <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="d2"/></feMerge>
 </filter>
-<filter id="grainFine" x="0" y="0" width="100%" height="100%">
-  <feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="9" result="n"/>
-  <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.9 0 0 0 -0.5" result="d"/>
-  <feComposite in="d" in2="SourceAlpha" operator="in" result="d2"/>
-  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="d2"/></feMerge>
-</filter>
-<filter id="crumb" x="-10%" y="-10%" width="120%" height="120%">
-  <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="2" result="t"/>
-  <feDisplacementMap in="SourceGraphic" in2="t" scale="16" xChannelSelector="R" yChannelSelector="G" result="r"/>
-  <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="5" result="n"/>
-  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.22  0 0 0 0 0.02  1.4 0 0 0 -0.6" result="d"/>
-  <feComposite in="d" in2="r" operator="in" result="d2"/>
-  <feMerge><feMergeNode in="r"/><feMergeNode in="d2"/></feMerge>
-</filter>
 '''
 
 
@@ -58,11 +44,6 @@ def svg(body, defs='', shadow=(256, 452, 170, 18)):
 def shine(d, w=8, op=.7, blur='blur3'):
     """Weiches Glanzlicht."""
     return f'<path d="{d}" fill="none" stroke="#fff" stroke-width="{w}" stroke-linecap="round" opacity="{op}" filter="url(#{blur})"/>'
-
-
-def glass_body(d, gid):
-    """Klarglas: leicht getönt, Ränder dunkler."""
-    return f'<path d="{d}" fill="url(#{gid})"/>'
 
 
 GLASS = '''

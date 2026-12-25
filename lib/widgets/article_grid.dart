@@ -12,7 +12,8 @@ import '../utils/money.dart';
 import 'article_art.dart';
 import 'free_amount_dialog.dart';
 
-/// Kachelraster der Artikel einer Kategorie. Tippen legt den Artikel in den
+/// Kachelraster der Artikel einer Kategorie, am Ende immer die Kachel
+/// „Freier Betrag“. Tippen legt den Artikel in den
 /// Warenkorb, langes Drücken storniert die letzte Einheit. Die Kacheln werden
 /// so groß gewählt, dass möglichst alle ohne Scrollen sichtbar sind.
 class ArticleGrid extends StatelessWidget {
@@ -21,14 +22,10 @@ class ArticleGrid extends StatelessWidget {
   /// Zeigt zusätzlich eine Kachel für die Pfandrückgabe.
   final bool showDepositReturn;
 
-  /// Zeigt zusätzlich die Kachel „Freier Betrag“.
-  final bool showFreeAmount;
-
   const ArticleGrid({
     super.key,
     required this.articles,
     this.showDepositReturn = false,
-    this.showFreeAmount = false,
   });
 
   static const double _padding = 12;
@@ -38,7 +35,7 @@ class ArticleGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final extras = [
       if (showDepositReturn) const DepositReturnTile(),
-      if (showFreeAmount) const FreeAmountTile(),
+      const FreeAmountTile(),
     ];
     final count = articles.length + extras.length;
 
@@ -78,7 +75,7 @@ class ArticleGrid extends StatelessWidget {
     return Column(
       children: [
         hint,
-        if (extras.isNotEmpty) Expanded(child: grid) else const Spacer(),
+        Expanded(child: grid),
       ],
     );
   }

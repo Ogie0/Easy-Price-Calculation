@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/article.dart';
@@ -8,6 +10,18 @@ import '../models/article.dart';
 /// Pfandwert und Darstellung lokal auf dem Gerät, damit alles einen Neustart
 /// übersteht.
 class AppStorage {
+  /// Wartet nicht auf das Schreiben. Ein Fehler dabei soll die Kasse nicht
+  /// stören, der Wert gilt dann nur bis zum nächsten Neustart.
+  static void inBackground(Future<void>? write) => unawaited(_logErrors(write));
+
+  static Future<void> _logErrors(Future<void>? write) async {
+    try {
+      await write;
+    } on Object catch (e) {
+      debugPrint('Speichern fehlgeschlagen: $e');
+    }
+  }
+
   static const _articlesKey = 'articles_v2';
   static const _depositKey = 'deposit_cents';
   static const _themeModeKey = 'theme_mode';

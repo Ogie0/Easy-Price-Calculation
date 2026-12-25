@@ -6,11 +6,7 @@ import 'package:easy_price_calculation/screens/checkout_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-void setScreen(WidgetTester tester, Size size) {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-}
+import 'test_support.dart';
 
 Future<void> press(WidgetTester tester, String keys) async {
   for (final k in keys.split(' ')) {
@@ -18,9 +14,6 @@ Future<void> press(WidgetTester tester, String keys) async {
   }
   await tester.pump();
 }
-
-String textOf(WidgetTester tester, String key) =>
-    tester.widget<Text>(find.byKey(ValueKey(key)).first).data!;
 
 void main() {
   group('CheckoutProvider', () {

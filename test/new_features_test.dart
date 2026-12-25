@@ -15,25 +15,12 @@ import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-void setScreen(WidgetTester tester, Size size) {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-}
-
-/// Öffnet die Einstellungen: Teilen und Übernehmen gehen ohne Passwort.
-Future<void> openSettings(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Einstellungen'));
-  await tester.pumpAndSettle();
-}
+import 'test_support.dart';
 
 Future<void> scrollTo(WidgetTester tester, Finder target) async {
   final list = find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first;
   await tester.scrollUntilVisible(target.hitTestable(), 300, scrollable: list);
 }
-
-String textOf(WidgetTester tester, String key) =>
-    tester.widget<Text>(find.byKey(ValueKey(key)).first).data!;
 
 void main() {
   test('Rückgeld-Stückelung', () {

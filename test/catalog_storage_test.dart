@@ -190,4 +190,12 @@ void main() {
     first.setShowImages(false);
     expect(AppearanceProvider(storage: await AppStorage.open()).showImages, isFalse);
   });
+
+  test('Voller Speicher stört die Kasse nicht', () async {
+    // Der Speicher liefert intern Future<bool>.
+    Future<void> failing() => Future<bool>.error(StateError('voll'));
+    AppStorage.inBackground(failing());
+    AppStorage.inBackground(null);
+    await Future<void>.delayed(Duration.zero);
+  });
 }

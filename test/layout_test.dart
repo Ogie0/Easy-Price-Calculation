@@ -14,19 +14,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import 'test_support.dart';
+
 Widget buildApp() => const KassenRoot();
-
-void setScreen(WidgetTester tester, Size size) {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-}
-
-/// Öffnet die Einstellungen (ohne Passwort).
-Future<void> openSettings(WidgetTester tester) async {
-  await tester.tap(find.byTooltip('Einstellungen'));
-  await tester.pumpAndSettle();
-}
 
 /// Von „Preise & Sortiment“ über die Einstellungen zurück zur Kasse.
 Future<void> backToRegister(WidgetTester tester) async {

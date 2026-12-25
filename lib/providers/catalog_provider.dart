@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
 import '../models/article.dart';
@@ -38,7 +36,7 @@ class CatalogProvider extends ChangeNotifier {
   void dismissSetupHint() {
     if (!_setupHint) return;
     _setupHint = false;
-    _save(_storage?.saveSetupHintDismissed());
+    AppStorage.inBackground(_storage?.saveSetupHintDismissed());
     notifyListeners();
   }
 
@@ -84,9 +82,7 @@ class CatalogProvider extends ChangeNotifier {
   /// dieses Geräts bleiben bei den Artikeln, die es weiterhin gibt. Liefert
   /// die Fotos, die nicht mehr gebraucht werden.
   List<String> replaceAll(List<Article> imported, int depositCents) {
-    if (depositCents < 0) {
-      throw ArgumentError.value(depositCents, 'depositCents', 'darf nicht negativ sein');
-    }
+    _checkAmount(depositCents);
     final photos = {
       for (final a in _articles)
         if (a.imagePath != null) a.id: a.imagePath!,
@@ -103,7 +99,7 @@ class CatalogProvider extends ChangeNotifier {
       ..addAll(merged);
     _depositCents = depositCents;
     _persist();
-    _save(_storage?.saveDeposit(depositCents));
+    AppStorage.inBackground(_storage?.saveDeposit(depositCents));
     notifyListeners();
     return photos.values.toList();
   }
@@ -128,17 +124,10 @@ class CatalogProvider extends ChangeNotifier {
   Article articleById(String id) => _articles.firstWhere((a) => a.id == id);
 
   /// Artikel oder null, wenn es ihn (nicht mehr) gibt.
-  Article? articleOrNull(String id) {
-    for (final a in _articles) {
-      if (a.id == id) return a;
-    }
-    return null;
-  }
+  Article? articleOrNull(String id) => _articles.where((a) => a.id == id).firstOrNull;
 
   void setPrice(String articleId, int priceCents) {
-    if (priceCents < 0) {
-      throw ArgumentError.value(priceCents, 'priceCents', 'darf nicht negativ sein');
-    }
+    _checkAmount(priceCents);
     _update(articleId, (a) => a.copyWith(priceCents: priceCents));
   }
 
@@ -149,17 +138,8 @@ class CatalogProvider extends ChangeNotifier {
       _update(articleId, (a) => a.copyWith(hasDeposit: hasDeposit));
 
   /// Setzt ein eigenes Foto für die Kachel oder entfernt es ([path] null).
-  void setImage(String articleId, String? path) {
-    final index = _articles.indexWhere((a) => a.id == articleId);
-    if (index == -1) {
-      throw ArgumentError.value(articleId, 'articleId', 'unbekannter Artikel');
-    }
-    final old = _articles[index];
-    if (old.imagePath == path) return;
-    _articles[index] = old.copyWith(imagePath: path, clearImage: path == null);
-    _persist();
-    notifyListeners();
-  }
+  void setImage(String articleId, String? path) =>
+      _update(articleId, (a) => a.copyWith(imagePath: path, clearImage: path == null));
 
   /// Legt eine frei gestaltete Position an und gibt sie zurück.
   Article addCustom({
@@ -169,11 +149,8 @@ class CatalogProvider extends ChangeNotifier {
     bool hasDeposit = false,
     String? emoji,
   }) {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) throw ArgumentError.value(name, 'name', 'darf nicht leer sein');
-    if (priceCents < 0) {
-      throw ArgumentError.value(priceCents, 'priceCents', 'darf nicht negativ sein');
-    }
+    final trimmed = _checkName(name);
+    _checkAmount(priceCents);
     final article = Article(
       id: 'custom_${DateTime.now().microsecondsSinceEpoch}_${_nextCustomId++}',
       name: trimmed,
@@ -199,11 +176,8 @@ class CatalogProvider extends ChangeNotifier {
     required bool hasDeposit,
     String? emoji,
   }) {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) throw ArgumentError.value(name, 'name', 'darf nicht leer sein');
-    if (priceCents < 0) {
-      throw ArgumentError.value(priceCents, 'priceCents', 'darf nicht negativ sein');
-    }
+    final trimmed = _checkName(name);
+    _checkAmount(priceCents);
     final index = _articles.indexWhere((a) => a.id == articleId && a.custom);
     if (index == -1) {
       throw ArgumentError.value(articleId, 'articleId', 'keine eigene Position');
@@ -258,14 +232,22 @@ class CatalogProvider extends ChangeNotifier {
   }
 
   void setDeposit(int depositCents) {
-    if (depositCents < 0) {
-      throw ArgumentError.value(depositCents, 'depositCents', 'darf nicht negativ sein');
-    }
+    _checkAmount(depositCents);
     if (_depositCents == depositCents) return;
     _depositCents = depositCents;
     _setupHint = false;
-    _save(_storage?.saveDeposit(depositCents));
+    AppStorage.inBackground(_storage?.saveDeposit(depositCents));
     notifyListeners();
+  }
+
+  static void _checkAmount(int cents) {
+    if (cents < 0) throw ArgumentError.value(cents, 'cents', 'darf nicht negativ sein');
+  }
+
+  static String _checkName(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) throw ArgumentError.value(name, 'name', 'darf nicht leer sein');
+    return trimmed;
   }
 
   void _update(String articleId, Article Function(Article) change) {
@@ -273,11 +255,12 @@ class CatalogProvider extends ChangeNotifier {
     if (index == -1) {
       throw ArgumentError.value(articleId, 'articleId', 'unbekannter Artikel');
     }
-    final updated = change(_articles[index]);
     final old = _articles[index];
+    final updated = change(old);
     if (updated.priceCents == old.priceCents &&
         updated.hasDeposit == old.hasDeposit &&
-        updated.visible == old.visible) {
+        updated.visible == old.visible &&
+        updated.imagePath == old.imagePath) {
       return;
     }
     _articles[index] = updated;
@@ -287,13 +270,6 @@ class CatalogProvider extends ChangeNotifier {
 
   void _persist() {
     _setupHint = false;
-    _save(_storage?.saveArticles(_articles));
-  }
-
-  /// Speichert im Hintergrund; ein Fehler beim Schreiben soll die Kasse
-  /// nicht stören, der Wert gilt dann nur bis zum nächsten Neustart.
-  void _save(Future<void>? write) {
-    if (write == null) return;
-    unawaited(write.catchError((Object e) => debugPrint('Speichern fehlgeschlagen: $e')));
+    AppStorage.inBackground(_storage?.saveArticles(_articles));
   }
 }

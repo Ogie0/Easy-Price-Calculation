@@ -1,5 +1,4 @@
 /// Rechtliche Texte für den Bereich „Rechtliches“ im FAQ.
-///
 library;
 
 const String kImpressum = '''

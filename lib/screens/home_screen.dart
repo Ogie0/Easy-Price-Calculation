@@ -13,6 +13,7 @@ import '../widgets/article_grid.dart';
 import '../widgets/cart_panel.dart';
 import '../widgets/checkout_panel.dart';
 import '../widgets/club_logo.dart';
+import '../widgets/confirm_dialog.dart';
 import '../widgets/quantity_bar.dart';
 import 'catalog_share_screen.dart';
 import 'faq_screen.dart';
@@ -62,11 +63,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       controller: _tabs,
       physics: swipe ? null : const NeverScrollableScrollPhysics(),
       children: [
-        ArticleGrid(articles: catalog.food, showFreeAmount: true),
+        ArticleGrid(articles: catalog.food),
         ArticleGrid(
           articles: catalog.drinks,
           showDepositReturn: catalog.depositCents > 0,
-          showFreeAmount: true,
         ),
       ],
     );
@@ -156,25 +156,13 @@ class _CloseGuard extends StatelessWidget {
 
   /// Schließt die App erst nach Bestätigung.
   Future<void> _confirmClose(BuildContext context) async {
-    final close = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text('App schließen?'),
-        content: const Text('Im Warenkorb liegen noch Artikel. Sie gehen beim Schließen verloren.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Abbrechen'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Schließen'),
-          ),
-        ],
-      ),
+    final close = await confirm(
+      context,
+      title: 'App schließen?',
+      text: 'Im Warenkorb liegen noch Artikel. Sie gehen beim Schließen verloren.',
+      action: 'Schließen',
     );
-    if (close ?? false) await SystemNavigator.pop();
+    if (close) await SystemNavigator.pop();
   }
 
   @override
