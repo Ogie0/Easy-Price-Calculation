@@ -6,9 +6,25 @@ import 'package:zxing2/qrcode.dart';
 /// Liest einen QR-Code aus einem Bild (Screenshot, Foto, PNG/JPEG …).
 /// Reines Dart: funktioniert auf Android und im Browser gleich und ohne
 /// Internet. Liefert den Text des QR-Codes oder null, wenn keiner gefunden
-/// wurde.
+/// wurde, auch bei beschädigten Dateien.
 String? decodeQrFromImage(Uint8List bytes) {
-  final decoded = img.decodeImage(bytes);
+  try {
+    return _decode(bytes);
+  } on Object {
+    // Abgeschnittene oder fehlerhafte Bilddatei.
+    return null;
+  }
+}
+
+/// Mehr Bildpunkte (rund 80 Megapixel) würden den Speicher sprengen; so
+/// große Angaben stehen praktisch nur in beschädigten Dateien.
+const _maxPixels = 80000000;
+
+String? _decode(Uint8List bytes) {
+  final decoder = img.findDecoderForData(bytes);
+  final info = decoder?.startDecode(bytes);
+  if (info == null || info.width * info.height > _maxPixels) return null;
+  final decoded = decoder!.decode(bytes, frame: 0);
   if (decoded == null) return null;
 
   // Große Screenshots verkleinern: schneller, und der Code bleibt lesbar.
@@ -16,10 +32,12 @@ String? decodeQrFromImage(Uint8List bytes) {
   var image = decoded;
   final longest = image.width > image.height ? image.width : image.height;
   if (longest > maxSide) {
+    // Mindestens 1 px, auch bei sehr schmalen Bildern.
+    int scaled(int side) => (side * maxSide / longest).round().clamp(1, maxSide);
     image = img.copyResize(
       image,
-      width: image.width >= image.height ? maxSide : null,
-      height: image.height > image.width ? maxSide : null,
+      width: scaled(image.width),
+      height: scaled(image.height),
       interpolation: img.Interpolation.average,
     );
   }

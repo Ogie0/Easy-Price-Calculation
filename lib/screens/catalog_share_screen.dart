@@ -108,26 +108,29 @@ Future<CatalogTransfer?> _chooseCatalogSource(BuildContext context) async {
     context: context,
     showDragHandle: true,
     builder: (context) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            title: Text('Sortiment übernehmen', style: Theme.of(context).textTheme.titleMedium),
-          ),
-          ListTile(
-            leading: const Icon(Icons.qr_code_scanner),
-            title: const Text('Mit der Kamera scannen'),
-            subtitle: const Text('QR-Code auf dem anderen Gerät'),
-            onTap: () => Navigator.pop(context, _Source.liveCamera),
-          ),
-          ListTile(
-            key: const ValueKey('import-from-image'),
-            leading: const Icon(Icons.screenshot_outlined),
-            title: const Text('Aus Screenshot oder Bild laden'),
-            subtitle: const Text('z. B. ein gespeicherter Screenshot von „Sortiment teilen“'),
-            onTap: () => Navigator.pop(context, _Source.image),
-          ),
-        ],
+      // Handy quer oder große Schrift: scrollen statt überlaufen.
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text('Sortiment übernehmen', style: Theme.of(context).textTheme.titleMedium),
+            ),
+            ListTile(
+              leading: const Icon(Icons.qr_code_scanner),
+              title: const Text('Mit der Kamera scannen'),
+              subtitle: const Text('QR-Code auf dem anderen Gerät'),
+              onTap: () => Navigator.pop(context, _Source.liveCamera),
+            ),
+            ListTile(
+              key: const ValueKey('import-from-image'),
+              leading: const Icon(Icons.screenshot_outlined),
+              title: const Text('Aus Screenshot oder Bild laden'),
+              subtitle: const Text('z. B. ein gespeicherter Screenshot von „Sortiment teilen“'),
+              onTap: () => Navigator.pop(context, _Source.image),
+            ),
+          ],
+        ),
       ),
     ),
   );
@@ -146,11 +149,16 @@ Future<CatalogTransfer?> _chooseCatalogSource(BuildContext context) async {
     return null;
   }
   if (file == null) return null;
-  final bytes = await file.readAsBytes();
   // Kurz anzeigen, dass gelesen wird (große Bilder brauchen einen Moment).
   messenger.showSnackBar(const SnackBar(content: Text('QR-Code wird gelesen …')));
   await Future<void>.delayed(const Duration(milliseconds: 50));
-  final text = await compute(decodeQrFromImage, bytes);
+  String? text;
+  try {
+    text = await compute(decodeQrFromImage, await file.readAsBytes());
+  } on Object catch (e) {
+    // Datei nicht lesbar: gleiche Meldung wie ohne Code.
+    debugPrint('Bild nicht lesbar: $e');
+  }
   messenger.hideCurrentSnackBar();
   final transfer = text == null ? null : CatalogTransfer.decode(text);
   if (transfer == null) {
@@ -176,6 +184,7 @@ Future<void> importCatalog(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
+      scrollable: true,
       title: const Text('Sortiment übernehmen?'),
       content: Text(
         '${transfer.articles.length} Artikel, Pfand ${formatCents(transfer.depositCents)}.\n\n'
@@ -234,7 +243,9 @@ class _CatalogScanScreenState extends State<CatalogScanScreen> {
   }
 
   void _onDetect(BarcodeCapture capture) {
-    if (_done) return;
+    // Während die Seite schon zugeht, liefert die Kamera noch Bilder; ein
+    // Treffer würde dann die Seite darunter schließen.
+    if (_done || !mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     for (final barcode in capture.barcodes) {
       final transfer = CatalogTransfer.decode(barcode.rawValue ?? '');
       if (transfer != null) {

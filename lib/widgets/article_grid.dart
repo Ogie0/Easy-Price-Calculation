@@ -121,7 +121,9 @@ class GridFit {
         final extent = math.min(tileWidth, tileHeight);
         if (extent > bestExtent) {
           bestExtent = extent;
-          best = GridFit(columns, (tileWidth / tileHeight).clamp(0.6, 2.0));
+          // Nach oben nicht begrenzen: Zu hohe Kacheln würden unten
+          // herausragen, und das Raster scrollt hier nicht.
+          best = GridFit(columns, math.max(0.6, tileWidth / tileHeight));
         }
       }
     }
@@ -308,9 +310,16 @@ class _CountBadge extends StatelessWidget {
     return CircleAvatar(
       radius: 16,
       backgroundColor: scheme.primary,
-      child: Text(
-        '$value',
-        style: TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.bold),
+      // Vierstellige Mengen verkleinern statt umbrechen.
+      child: Padding(
+        padding: const EdgeInsets.all(3),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '$value',
+            style: TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.bold),
+          ),
+        ),
       ),
     );
   }

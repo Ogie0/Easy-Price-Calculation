@@ -67,6 +67,10 @@ class CheckoutProvider extends ChangeNotifier {
     _apply(next);
   }
 
+  /// Taste „00“: beide Nullen oder, wenn sie nicht mehr passen, keine (sonst
+  /// würde aus 123 € ungewollt 1230 €).
+  void pressDoubleZero() => _apply(_input.isEmpty || _input == '0' ? '0' : '${_input}00');
+
   void pressDecimal() {
     if (_input.contains(',')) return;
     _apply(_input.isEmpty ? '0,' : '$_input,');
@@ -90,8 +94,11 @@ class CheckoutProvider extends ChangeNotifier {
   /// Stellt eine frühere Eingabe wieder her („Rückgängig“), aber nur, wenn
   /// inzwischen nichts Neues eingetippt wurde.
   void restoreInput(String input) {
-    if (_input.isNotEmpty || input.isEmpty) return;
-    _apply(input);
+    // Nicht über [_apply]: „Passend“ kann mehr Stellen haben als der
+    // Ziffernblock zulässt.
+    if (_input.isNotEmpty || parseCents(input) == null) return;
+    _input = input;
+    notifyListeners();
   }
 
   void reset() {

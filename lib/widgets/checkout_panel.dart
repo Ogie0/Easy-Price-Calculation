@@ -126,6 +126,9 @@ class _CompleteButton extends StatelessWidget {
   void _complete(BuildContext context) {
     final cart = context.read<CartProvider>();
     final checkout = context.read<CheckoutProvider>();
+    // Zweiter Tipp, bevor der Button inaktiv gezeichnet ist: Der Kauf ist
+    // schon abgeschlossen, „Rückgängig“ soll erhalten bleiben.
+    if (!_canComplete(cart, checkout)) return;
     final status = PaymentStatus.of(totalCents: cart.totalCents, givenCents: checkout.givenCents);
     final items = List.of(cart.items);
     final input = checkout.input;
@@ -272,9 +275,7 @@ class Numpad extends StatelessWidget {
         row([
           const Spacer(),
           digit(0),
-          key('00', _label('00'), () => checkout
-            ..pressDigit(0)
-            ..pressDigit(0)),
+          key('00', _label('00'), checkout.pressDoubleZero),
           const Spacer(),
         ]),
       ],

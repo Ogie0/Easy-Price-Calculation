@@ -93,6 +93,7 @@ class ClearCartButton extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: const Text('Warenkorb leeren?'),
         content: Text(
           'Alle Positionen (Summe ${formatCents(cart.totalCents)}) werden aus dem Warenkorb entfernt.',
@@ -160,27 +161,34 @@ class _CartLineTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = line.quantity > 1 ? '${line.quantity} × ${line.label}' : line.label;
-    return ListTile(
-      dense: true,
-      contentPadding: EdgeInsets.only(left: line.isDeposit ? 32 : 16, right: 4),
-      title: Text(title),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(formatCents(line.totalCents)),
-          // Pfand wird zusammen mit dem zugehörigen Getränk storniert.
-          if (line.isDeposit)
-            const SizedBox(width: 48)
-          else
-            IconButton(
-              tooltip: 'Stornieren',
-              icon: const Icon(Icons.remove_circle_outline),
-              onPressed: () {
-                tapFeedback();
-                context.read<CartProvider>().removeOneOf(line);
-              },
+    return LayoutBuilder(
+      builder: (context, constraints) => ListTile(
+        dense: true,
+        contentPadding: EdgeInsets.only(left: line.isDeposit ? 32 : 16, right: 4),
+        title: Text(title),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Schmaler Warenkorb mit großer Schrift: Betrag verkleinern, damit
+            // Platz für den Namen bleibt.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.4),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(formatCents(line.totalCents))),
             ),
-        ],
+            // Pfand wird zusammen mit dem zugehörigen Getränk storniert.
+            if (line.isDeposit)
+              const SizedBox(width: 48)
+            else
+              IconButton(
+                tooltip: 'Stornieren',
+                icon: const Icon(Icons.remove_circle_outline),
+                onPressed: () {
+                  tapFeedback();
+                  context.read<CartProvider>().removeOneOf(line);
+                },
+              ),
+          ],
+        ),
       ),
     );
   }

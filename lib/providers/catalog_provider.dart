@@ -56,12 +56,17 @@ class CatalogProvider extends ChangeNotifier {
     return _merge(defaults, stored);
   }
 
+  /// Jede ID kommt nur einmal vor: Doppelte Einträge und eigene Positionen
+  /// mit der ID eines Standardartikels (beschädigter Speicher, fremder
+  /// QR-Code) werden übergangen.
   static List<Article> _merge(List<Article> defaults, List<Article> stored) {
     final defaultsById = {for (final a in defaults) a.id: a};
+    final defaultIds = defaultsById.keys.toSet();
+    final customIds = <String>{};
     final result = <Article>[];
     for (final saved in stored) {
       if (saved.custom) {
-        result.add(saved);
+        if (!defaultIds.contains(saved.id) && customIds.add(saved.id)) result.add(saved);
       } else if (defaultsById.remove(saved.id) case final def?) {
         result.add(def.copyWith(
           priceCents: saved.priceCents,

@@ -58,6 +58,24 @@ class Article {
     );
   }
 
+  /// Höchster Preis bzw. Pfandwert (9999,99 €), wie in den Eingabefeldern.
+  static const int maxCents = 999999;
+
+  static bool isValidAmount(int cents) => cents >= 0 && cents <= maxCents;
+
+  /// Brauchbare Werte? Daten aus dem Speicher oder von einem QR-Code können
+  /// beschädigt sein; halbe Emojis (einzelne Surrogate) lassen sich zum
+  /// Beispiel nicht anzeigen.
+  bool get isValid =>
+      id.isNotEmpty &&
+      name.trim().isNotEmpty &&
+      isValidAmount(priceCents) &&
+      _isWellFormed(name) &&
+      _isWellFormed(emoji ?? '');
+
+  static bool _isWellFormed(String text) =>
+      text.runes.every((rune) => rune < 0xD800 || rune > 0xDFFF);
+
   Map<String, Object?> toJson() => {
         'id': id,
         'name': name,

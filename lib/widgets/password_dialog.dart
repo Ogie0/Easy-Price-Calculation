@@ -43,6 +43,8 @@ class _PasswordDialogState extends State<_PasswordDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      // Kleines Display mit Tastatur: scrollen statt das Feld zu quetschen.
+      scrollable: true,
       title: const Text('Preise & Sortiment'),
       content: TextField(
         key: const ValueKey('master-password'),

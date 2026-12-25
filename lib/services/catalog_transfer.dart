@@ -54,7 +54,7 @@ class CatalogTransfer {
         for (final raw in data['a']! as List)
           _article(raw as List),
       ];
-      if (deposit < 0 || articles.any((a) => a.priceCents < 0 || a.name.trim().isEmpty)) {
+      if (!Article.isValidAmount(deposit) || articles.any((a) => !a.isValid)) {
         return null;
       }
       return CatalogTransfer(articles: articles, depositCents: deposit);

@@ -305,6 +305,7 @@ class _ArticleSettings extends StatelessWidget {
     final delete = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text('„${article.name}“ löschen?'),
         content: const Text('Die Position verschwindet aus der Kasse und den Einstellungen.'),
         actions: [
@@ -328,31 +329,34 @@ class _ArticleSettings extends StatelessWidget {
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text('Bild für „${article.name}“',
-                  style: Theme.of(context).textTheme.titleMedium),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Foto aus der Galerie'),
-              onTap: () => Navigator.pop(context, _ImageChoice.gallery),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('Foto aufnehmen'),
-              onTap: () => Navigator.pop(context, _ImageChoice.camera),
-            ),
-            if (article.imagePath != null)
+        // Handy quer oder große Schrift: scrollen statt überlaufen.
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
               ListTile(
-                key: const ValueKey('image-reset'),
-                leading: const Icon(Icons.restore),
-                title: Text(article.custom ? 'Foto entfernen' : 'Standardbild verwenden'),
-                onTap: () => Navigator.pop(context, _ImageChoice.reset),
+                title: Text('Bild für „${article.name}“',
+                    style: Theme.of(context).textTheme.titleMedium),
               ),
-          ],
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: const Text('Foto aus der Galerie'),
+                onTap: () => Navigator.pop(context, _ImageChoice.gallery),
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_camera_outlined),
+                title: const Text('Foto aufnehmen'),
+                onTap: () => Navigator.pop(context, _ImageChoice.camera),
+              ),
+              if (article.imagePath != null)
+                ListTile(
+                  key: const ValueKey('image-reset'),
+                  leading: const Icon(Icons.restore),
+                  title: Text(article.custom ? 'Foto entfernen' : 'Standardbild verwenden'),
+                  onTap: () => Navigator.pop(context, _ImageChoice.reset),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -587,62 +591,62 @@ class _CustomArticleDialogState extends State<_CustomArticleDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      // Kleines Display mit Tastatur: auch der Titel scrollt mit.
+      scrollable: true,
       title: Text(_editing ? 'Position bearbeiten' : 'Neue Position'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              key: const ValueKey('custom-name'),
-              controller: _name,
-              autofocus: !_editing,
-              maxLength: 24,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(
-                labelText: 'Name',
-                hintText: 'z. B. Kuchen',
-                errorText: _nameError,
-                border: const OutlineInputBorder(),
-              ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            key: const ValueKey('custom-name'),
+            controller: _name,
+            autofocus: !_editing,
+            maxLength: 24,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              labelText: 'Name',
+              hintText: 'z. B. Kuchen',
+              errorText: _nameError,
+              border: const OutlineInputBorder(),
             ),
-            const SizedBox(height: 16),
-            SegmentedButton<ArticleCategory>(
-              segments: const [
-                ButtonSegment(value: ArticleCategory.food, label: Text('Speisen')),
-                ButtonSegment(value: ArticleCategory.drink, label: Text('Getränke')),
-              ],
-              selected: {_category},
-              onSelectionChanged: (s) => setState(() => _category = s.first),
+          ),
+          const SizedBox(height: 16),
+          SegmentedButton<ArticleCategory>(
+            segments: const [
+              ButtonSegment(value: ArticleCategory.food, label: Text('Speisen')),
+              ButtonSegment(value: ArticleCategory.drink, label: Text('Getränke')),
+            ],
+            selected: {_category},
+            onSelectionChanged: (s) => setState(() => _category = s.first),
+          ),
+          const SizedBox(height: 16),
+          PriceField(
+            key: const ValueKey('custom-price'),
+            controller: _price,
+            label: 'Preis',
+            error: _priceError,
+          ),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Mit Pfand'),
+            value: _hasDeposit,
+            onChanged: (v) => setState(() => _hasDeposit = v),
+          ),
+          TextField(
+            key: const ValueKey('custom-emoji'),
+            controller: _emoji,
+            // Ein Emoji (zählt als ein Zeichen, auch wenn es zusammengesetzt ist).
+            maxLength: 1,
+            decoration: const InputDecoration(
+              labelText: 'Emoji (optional)',
+              hintText: 'z. B. 🍰',
+              counterText: '',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 16),
-            PriceField(
-              key: const ValueKey('custom-price'),
-              controller: _price,
-              label: 'Preis',
-              error: _priceError,
-            ),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Mit Pfand'),
-              value: _hasDeposit,
-              onChanged: (v) => setState(() => _hasDeposit = v),
-            ),
-            TextField(
-              key: const ValueKey('custom-emoji'),
-              controller: _emoji,
-              // Ein Emoji (zählt als ein Zeichen, auch wenn es zusammengesetzt ist).
-              maxLength: 1,
-              decoration: const InputDecoration(
-                labelText: 'Emoji (optional)',
-                hintText: 'z. B. 🍰',
-                counterText: '',
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),

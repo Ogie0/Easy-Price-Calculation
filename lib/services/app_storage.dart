@@ -26,13 +26,25 @@ class AppStorage {
   static Future<AppStorage> open() async =>
       AppStorage(await SharedPreferences.getInstance());
 
-  int? loadDeposit() => _prefs.getInt(_depositKey);
+  /// Wert vom erwarteten Typ oder null. Ein unerwarteter Typ (beschädigter
+  /// Speicher) darf den Start der App nicht verhindern.
+  T? _read<T>(String key) {
+    final value = _prefs.get(key);
+    return value is T ? value : null;
+  }
+
+  int? _readCents(String key) {
+    final cents = _read<int>(key);
+    return cents != null && Article.isValidAmount(cents) ? cents : null;
+  }
+
+  int? loadDeposit() => _readCents(_depositKey);
 
   /// Gespeichertes Sortiment oder null, wenn noch nichts gespeichert wurde
   /// (oder die Daten unlesbar sind). Einzelne unlesbare Einträge werden
   /// übersprungen, damit nicht das ganze Sortiment verloren geht.
   List<Article>? loadArticles() {
-    final raw = _prefs.getString(_articlesKey);
+    final raw = _read<String>(_articlesKey);
     if (raw == null) return null;
     final Object? decoded;
     try {
@@ -44,7 +56,8 @@ class AppStorage {
     final articles = <Article>[];
     for (final entry in decoded) {
       try {
-        articles.add(Article.fromJson((entry as Map).cast<String, Object?>()));
+        final article = Article.fromJson((entry as Map).cast<String, Object?>());
+        if (article.isValid) articles.add(article);
       } on Object {
         // Unlesbarer Eintrag: überspringen.
       }
@@ -52,7 +65,7 @@ class AppStorage {
     return articles;
   }
 
-  int? loadLegacyPrice(String articleId) => _prefs.getInt('$_legacyPricePrefix$articleId');
+  int? loadLegacyPrice(String articleId) => _readCents('$_legacyPricePrefix$articleId');
 
   Future<void> saveDeposit(int cents) => _prefs.setInt(_depositKey, cents);
 
@@ -60,28 +73,28 @@ class AppStorage {
       _prefs.setString(_articlesKey, jsonEncode([for (final a in articles) a.toJson()]));
 
   /// Name des gewählten ThemeMode (`system`, `light`, `dark`) oder null.
-  String? loadThemeMode() => _prefs.getString(_themeModeKey);
+  String? loadThemeMode() => _read<String>(_themeModeKey);
 
   Future<void> saveThemeMode(String name) => _prefs.setString(_themeModeKey, name);
 
-  bool? loadSwipeTabs() => _prefs.getBool(_swipeTabsKey);
+  bool? loadSwipeTabs() => _read<bool>(_swipeTabsKey);
 
   Future<void> saveSwipeTabs(bool value) => _prefs.setBool(_swipeTabsKey, value);
 
-  bool? loadShowImages() => _prefs.getBool(_showImagesKey);
+  bool? loadShowImages() => _read<bool>(_showImagesKey);
 
   Future<void> saveShowImages(bool value) => _prefs.setBool(_showImagesKey, value);
 
   /// Ob der Hinweis „Sortiment übernehmen“ auf einem neuen Gerät weggeklickt
   /// wurde.
-  bool loadSetupHintDismissed() => _prefs.getBool(_setupHintKey) ?? false;
+  bool loadSetupHintDismissed() => _read<bool>(_setupHintKey) ?? false;
 
   Future<void> saveSetupHintDismissed() => _prefs.setBool(_setupHintKey, true);
 
   /// Eigene Fotos im Browser (iPhone), Base64-kodiert, je Foto ein Eintrag.
   static const _photoPrefix = 'photo_';
 
-  String? loadPhoto(String key) => _prefs.getString('$_photoPrefix$key');
+  String? loadPhoto(String key) => _read<String>('$_photoPrefix$key');
 
   Future<void> savePhoto(String key, String base64) async {
     if (!await _prefs.setString('$_photoPrefix$key', base64)) {
@@ -92,7 +105,7 @@ class AppStorage {
   Future<void> deletePhoto(String key) => _prefs.remove('$_photoPrefix$key');
 
   /// Artikel, für den gerade ein Foto ausgewählt wird (sonst null).
-  String? loadPendingImage() => _prefs.getString(_pendingImageKey);
+  String? loadPendingImage() => _read<String>(_pendingImageKey);
 
   Future<void> savePendingImage(String? articleId) => articleId == null
       ? _prefs.remove(_pendingImageKey)

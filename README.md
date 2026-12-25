@@ -40,6 +40,10 @@ flutter test
 flutter run
 ```
 
+Zum Testumfang gehören Fuzz-Tests (`test/fuzz`), die die App mit zufälligen Eingaben und
+beschädigten Daten bedienen. Ausführlicher mit `FUZZ=20 FUZZ_SEED=1000 flutter test test/fuzz`;
+im Fehlerfall steht der Startwert zum Wiederholen dabei.
+
 Die Flutter-Version ist im Workflow festgelegt
 (`.github/workflows/build-apk.yml`); lokal am besten dieselbe verwenden.
 

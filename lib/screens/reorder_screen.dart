@@ -20,6 +20,8 @@ class ReorderScreen extends StatelessWidget {
     final title = category == ArticleCategory.food ? 'Speisen' : 'Getränke';
 
     return Scaffold(
+      // Keine Textfelder: Eine noch zugehende Tastatur soll nichts verschieben.
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(title: Text('Reihenfolge: $title')),
       body: Center(
         child: ConstrainedBox(

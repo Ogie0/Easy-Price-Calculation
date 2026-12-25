@@ -31,6 +31,8 @@ class CheckoutScreen extends StatelessWidget {
     const cart = CartPanel(showHeader: false, showTotal: false);
 
     return Scaffold(
+      // Keine Textfelder: Eine noch zugehende Tastatur soll nichts verschieben.
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         title: const Text('Kasse'),
         // Leerer Warenkorb: zurück zu den Kacheln für den nächsten Kunden.

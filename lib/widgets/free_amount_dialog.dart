@@ -46,40 +46,40 @@ class _FreeAmountDialogState extends State<_FreeAmountDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      // Kleines Display mit Tastatur: auch der Titel scrollt mit.
+      scrollable: true,
       title: const Text('Freier Betrag'),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PriceField(
-              key: const ValueKey('free-amount'),
-              controller: _amount,
-              label: 'Betrag',
-              error: _amountError,
-              autofocus: true,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PriceField(
+            key: const ValueKey('free-amount'),
+            controller: _amount,
+            label: 'Betrag',
+            error: _amountError,
+            autofocus: true,
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            key: const ValueKey('free-label'),
+            controller: _label,
+            maxLength: 24,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(
+              labelText: 'Bezeichnung (optional)',
+              hintText: 'z. B. Spende, Los, Sonderpreis',
+              border: OutlineInputBorder(),
             ),
-            const SizedBox(height: 16),
-            TextField(
-              key: const ValueKey('free-label'),
-              controller: _label,
-              maxLength: 24,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Bezeichnung (optional)',
-                hintText: 'z. B. Spende, Los, Sonderpreis',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Als Abzug (minus)'),
-              subtitle: const Text('z. B. Rabatt oder Gutschein'),
-              value: _deduction,
-              onChanged: (v) => setState(() => _deduction = v),
-            ),
-          ],
-        ),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Als Abzug (minus)'),
+            subtitle: const Text('z. B. Rabatt oder Gutschein'),
+            value: _deduction,
+            onChanged: (v) => setState(() => _deduction = v),
+          ),
+        ],
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Abbrechen')),
